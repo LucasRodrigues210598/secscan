@@ -1,0 +1,8 @@
+__pycache__/
+venv/
+.env
+*.log
+server.pid
+_backup_*/
+# histórico e backups guardam trechos de código com segredos
+backend/data/

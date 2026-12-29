@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecScan — análise de segurança</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="secscan.ico" sizes="any">
+<link rel="icon" type="image/png" href="secscan.png">
+</head>
+<body>
+<nav class="rail" aria-label="Navegação principal">
+  <div class="brand"><img src="secscan.png" alt="" width="36" height="36"><strong>SecScan</strong></div>
+  <button class="btn btn-primary btn-wide" id="btnNew" type="button">Nova varredura</button>
+  <h2 class="rail-title">Histórico</h2>
+  <div class="rail-list" id="historyList"></div>
+  <p class="muted rail-empty" id="historyEmpty">Nenhuma varredura ainda.</p>
+  <button class="engine" id="btnEngine" type="button"><span class="dot"></span><span id="engineText">Verificando o motor…</span></button>
+</nav>
+
+<main class="stage" id="stage">
+  <div class="banner" id="offline" hidden>
+    <p><strong>O servidor local parou de responder.</strong> Feche esta janela e abra o atalho SecScan de novo.</p>
+    <button class="btn btn-ghost" id="btnRetry" type="button">Tentar de novo</button>
+  </div>
+
+  <section class="view home is-active" id="view-scan">
+    <button class="isaac-btn isaac-big" id="isaacHome" type="button" title="Falar com o Isaac"></button>
+    <div class="home-main">
+      <p class="fala" id="falaHome" aria-live="polite"></p>
+      <h1>O que vamos proteger hoje?</h1>
+      <div class="seg" role="tablist">
+        <button role="tab" id="tabCode" aria-selected="true" aria-controls="scanForm" type="button">Código</button>
+        <button role="tab" id="tabWeb" aria-selected="false" aria-controls="webForm" type="button">Site</button>
+      </div>
+
+      <form class="launch" id="scanForm" autocomplete="off" role="tabpanel" aria-labelledby="tabCode">
+        <label for="targetPath">Pasta do projeto</label>
+        <div class="field"><input type="text" id="targetPath" placeholder="C:\projetos\meu-app" spellcheck="false">
+          <button type="submit" class="btn btn-primary" id="btnScan">Varrer código</button></div>
+        <label class="check"><input type="checkbox" id="chkOsv" checked>
+          <span>Conferir bibliotecas no OSV.dev. Envia só o nome e a versão de cada uma; seu código não sai daqui.</span></label>
+        <button type="button" class="link" id="btnSample" hidden>Usar a pasta de exemplo</button>
+      </form>
+
+      <form class="launch" id="webForm" autocomplete="off" role="tabpanel" aria-labelledby="tabWeb" hidden>
+        <label for="targetUrl">Endereço do site</label>
+        <div class="field"><input type="text" id="targetUrl" placeholder="https://exemplo.com.br" spellcheck="false">
+          <button type="submit" class="btn btn-primary" id="btnScanWeb">Varrer site</button></div>
+        <label class="check"><input type="checkbox" id="chkAuth">
+          <span>Este site é meu ou tenho autorização por escrito para testá-lo.</span></label>
+      </form>
+
+      <div class="error" id="errorNotice" role="alert" hidden><strong>A varredura não terminou</strong><p id="errorText"></p></div>
+    </div>
+  </section>
+
+  <section class="view running" id="view-running" aria-live="polite">
+    <div class="radar"><div class="isaac-big" id="isaacRun"></div></div>
+    <h1 id="runTitle">Varrendo…</h1>
+    <p class="muted mono" id="runTarget"></p>
+    <ol class="steps" id="runSteps"></ol>
+    <p class="muted" id="runTime"></p>
+  </section>
+
+  <section class="view" id="view-results">
+    <header class="res-head">
+      <button class="isaac-btn isaac-small" id="isaacRes" type="button" title="Ouvir outra dica do Isaac"></button>
+      <div class="res-title">
+        <p class="fala" id="falaRes" aria-live="polite"></p>
+        <h1 id="resTitle"></h1>
+        <p class="muted" id="scanMeta"></p>
+      </div>
+      <button class="btn btn-primary" id="btnReport" type="button">Gerar relatório</button>
+    </header>
+
+    <div class="tiles" id="tiles" role="group" aria-label="Filtrar por gravidade"></div>
+    <div class="spectrum" id="spectrum" aria-hidden="true"></div>
+
+    <div class="tabs" role="tablist" id="tabs"></div>
+
+    <div class="pane" id="pane-findings" role="tabpanel">
+      <div class="toolbar">
+        <input type="text" id="search" placeholder="Buscar por nome, arquivo ou regra" aria-label="Buscar achados" spellcheck="false">
+        <label class="toggle" id="lblNew"><input type="checkbox" id="chkNew"> Só novos</label>
+        <label class="toggle"><input type="checkbox" id="chkDone"> Mostrar descartados</label>
+      </div>
+      <div id="findings"></div>
+    </div>
+    <div class="pane" id="pane-coverage" role="tabpanel" hidden></div>
+    <div class="pane" id="pane-guide" role="tabpanel" hidden></div>
+    <div class="pane" id="pane-compare" role="tabpanel" hidden></div>
+  </section>
+</main>
+
+<aside class="inspector" id="inspector" hidden aria-labelledby="inspTitle" tabindex="-1">
+  <header><div><p class="mono muted" id="inspWhere"></p><h2 id="inspTitle"></h2></div>
+    <button class="icon-btn" id="btnCloseInsp" type="button" aria-label="Fechar painel">✕</button></header>
+  <div class="insp-body" id="inspBody"></div>
+</aside>
+
+<dialog id="engineModal"><h2>Motores de análise</h2><div id="engineDetail"></div>
+  <form method="dialog"><button class="btn btn-ghost">Fechar</button></form></dialog>
+
+<dialog id="reportModal"><form id="reportForm" method="dialog">
+  <h2>Relatório para o cliente</h2>
+  <p class="muted">Abre pronto para salvar em PDF. Senhas encontradas aparecem ocultas.</p>
+  <label for="repClient">Nome do cliente (opcional)</label><input type="text" id="repClient" maxlength="120">
+  <label for="repAuthor">Seu nome (opcional)</label><input type="text" id="repAuthor" maxlength="120">
+  <div class="row"><button class="btn btn-primary" value="ok">Abrir relatório</button><button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button></div>
+</form></dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="isaac.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

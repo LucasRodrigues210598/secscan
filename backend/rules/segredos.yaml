@@ -1,0 +1,23 @@
+rules:
+  # Complementa o p/secrets, que só reconhece formatos conhecidos (Stripe, AWS, GitHub...).
+  - id: secscan-hardcoded-secret
+    languages: [python, javascript, typescript]
+    severity: ERROR
+    message: >-
+      Uma variável com nome de senha, token ou chave recebe um texto fixo no código.
+      Mova o valor para uma variável de ambiente e troque a credencial.
+    metadata:
+      category: security
+      confidence: MEDIUM
+      cwe: ["CWE-798: Use of Hard-coded Credentials"]
+    patterns:
+      - pattern: $NOME = "$VALOR"
+      - metavariable-regex:
+          metavariable: $NOME
+          regex: (?i)^(.*[_.])?(senha|password|passwd|pwd|secret|token|api_?key|apikey|access_?key|private_?key|client_?secret|auth_?token)(_?(key|token|prod|producao|db|banco|api))?$|^(.*_)?(aws_secret\w*)$
+      - metavariable-regex:
+          metavariable: $VALOR
+          regex: ^\S{8,}$
+      - metavariable-regex:
+          metavariable: $VALOR
+          regex: (?i)^(?!https?://|/|\$\{|<|\{\{|your[-_]|sua?[-_]|change[-_]?me|placeholder|x{4,}|\*{4,}|(password|passwd|senha|secret|token|api[-_]?key)$)

@@ -1,0 +1,4 @@
+fastapi==0.141.1  # o Semgrep 1.187 conflita com o FastAPI 0.165
+uvicorn==0.55.0
+pydantic==2.14.4
+semgrep==1.187.0
