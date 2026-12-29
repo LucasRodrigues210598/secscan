@@ -1,71 +1,70 @@
-# 🔐 SecScan MVP
+<div align="center">
 
-**SecScan MVP** é uma ferramenta de análise de segurança de código (AppSec) desenvolvida para detectar vulnerabilidades, explicá-las em português e auxiliar o desenvolvedor na correção — com backup automático antes de qualquer alteração.
+<img src="frontend/secscan.png" width="88" alt="">
 
-> ⚠️ Esta é uma ferramenta de apoio para profissionais de segurança e desenvolvedores. Não substitui análise manual especializada.
+# SecScan
 
----
+**Encontra falhas de segurança em código e sites e explica, em português, como corrigir.**
 
-## 🚀 Funcionalidades
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.141-009688?logo=fastapi&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-sem%20framework-F7DF1E?logo=javascript&logoColor=black)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-3ddc97)](LICENSE)
 
-| Funcionalidade | Descrição |
-|----------------|-----------|
-| 🔍 **Código** | [Semgrep](https://semgrep.org/) com `p/default`, `p/secrets` e regras locais para senhas fixas |
-| 📦 **Bibliotecas** | Procura falhas conhecidas no [OSV.dev](https://osv.dev) e sugere a versão corrigida (npm, PyPI e Composer) |
-| 🕓 **Histórico do Git** | Acha chaves que já foram apagadas do arquivo, mas continuam nos commits |
-| ☁️ **Firebase e Supabase** | Aponta regras de acesso abertas, tabelas sem RLS e segredos enviados ao navegador |
-| 🌐 **Site** | [Nuclei](https://github.com/projectdiscovery/nuclei) (severidade média, alta e crítica), certificado, cabeçalhos, cookies, CORS e chaves no JavaScript |
-| 🧭 **Cobertura** | Mostra o que foi e o que não foi testado, e avisa se o site bloqueou a varredura |
-| ✅ **Triagem** | Marque alarme falso ou risco aceito, com motivo; o app lembra na próxima varredura |
-| 🔁 **Comparação** | O que é novo e o que sumiu desde a última vez |
-| 🧪 **Testes guiados** | 12 testes manuais de permissões, pagamento e login, que nenhuma ferramenta faz sozinha |
-| 📄 **Relatório** | Página pronta para salvar em PDF, com os segredos ocultos |
-| 🛠️ **Correção assistida** | Prévia, confirmação e backup em `backend/data/backups/` |
-| 🤖 **Isaac** | O personagem do sistema: comenta o resultado e indica por onde começar |
+<img src="docs/demo.gif" width="860" alt="O SecScan varre um projeto de demonstração, mostra 16 problemas por gravidade e abre a explicação de um deles">
 
-### O que a correção automática cobre
+</div>
 
-| Problema | Correção |
-|----------|----------|
-| Segredo fixo em Python (`NOME = "valor"`) | Troca por `os.environ["NOME"]` e adiciona `import os` se faltar |
-| XSS por `\| safe` em template Jinja | Remove o `\| safe` |
-| SQL Injection e demais | Só explicação e exemplo; a mudança é manual |
+> **In English:** SecScan is a local application security tool for Windows. It combines Semgrep, Nuclei and OSV.dev with its own checks (secrets in Git history, Firebase and Supabase rules, website protections), then explains each finding in plain Portuguese, remembers triage decisions, compares scans and generates a client-ready report. Python, FastAPI, SQLite and vanilla JavaScript.
 
----
+## O problema
 
-## 📂 Estrutura do Projeto
+Ferramentas de segurança costumam entregar uma lista longa, em inglês, para quem já é especialista. Quem desenvolve fica sem saber o que é grave, o que é alarme falso e por onde começar.
 
+O SecScan junta várias análises num só lugar, mostra o risco e a correção de cada achado e deixa claro **o que não foi testado**. O Isaac, o robô do sistema, resume o resultado e indica o primeiro passo.
+
+## O que ele faz
+
+| | |
+|---|---|
+| **Código** | [Semgrep](https://semgrep.org/) com `p/default`, `p/secrets` e regras próprias para senhas fixas |
+| **Bibliotecas** | Falhas conhecidas no [OSV.dev](https://osv.dev), com a versão corrigida (npm, PyPI e Composer) |
+| **Histórico do Git** | Chaves apagadas do arquivo que continuam nos commits |
+| **Firebase e Supabase** | Regras abertas, tabelas sem RLS e segredos enviados ao navegador |
+| **Site** | [Nuclei](https://github.com/projectdiscovery/nuclei), certificado, cabeçalhos, cookies, CORS e chaves no JavaScript |
+| **Triagem e comparação** | Lembra alarmes falsos e mostra o que é novo ou sumiu desde a última varredura |
+| **Testes guiados** | 12 roteiros manuais de permissões, pagamento e login |
+| **Relatório** | Pronto para salvar em PDF, com os segredos encontrados ocultos |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/explicacao.png" alt="Painel que explica uma regra do Firebase aberta para qualquer pessoa"><br><b>Cada achado explicado:</b> o que é, o risco, onde está e como arrumar.</td>
+<td width="50%"><img src="docs/relatorio.png" alt="Relatório de segurança com o resumo por gravidade e as análises feitas"><br><b>Relatório para o cliente:</b> resumo, cobertura e correções.</td>
+</tr>
+</table>
+
+## Decisões de engenharia
+
+- **Falha não vira "nada encontrado".** Se um motor quebra, expira ou o site bloqueia a varredura, a etapa aparece como incompleta. A comparação também não conta como resolvido o que não pôde ser testado.
+- **O app se protege.** A API atende só no endereço local e confere `Host` e `Origin`, o que barra DNS rebinding e CSRF vindos de outros sites.
+- **Correção automática conservadora.** Mostra a prévia, confere se o arquivo mudou, guarda um backup e recusa os casos que não sabe tratar. SQL Injection, por exemplo, só recebe orientação.
+- **Achados com identidade estável.** Um alarme falso marcado hoje continua reconhecido mesmo que o código mude de linha.
+- **Privacidade.** O código não é enviado a nenhum serviço. A consulta de bibliotecas manda só o nome e a versão, e dá para desligar.
+
+```mermaid
+flowchart LR
+    UI[Interface<br>JavaScript] --> API[API local<br>FastAPI]
+    API --> M[Motor de análise]
+    M --> C[Código<br>Semgrep, OSV.dev, Git, regras de nuvem]
+    M --> S[Site<br>Nuclei e verificações próprias]
+    C --> R[Cobertura, triagem e comparação]
+    S --> R
+    R --> DB[(SQLite)]
+    R --> REL[Relatório]
 ```
-secscan-mvp/
-├── SecScan.bat / SecScan-parar.bat   # abre e encerra o app
-├── launcher.py                       # sobe a API e abre a janela
-├── backend/
-│   ├── app/
-│   │   ├── main.py       # API FastAPI
-│   │   ├── motor.py          # junta as etapas e registra a cobertura
-│   │   ├── scanner.py        # Semgrep
-│   │   ├── deps.py           # bibliotecas (OSV.dev)
-│   │   ├── historico_git.py  # segredos nos commits
-│   │   ├── nuvem.py          # regras do Firebase e Supabase
-│   │   ├── site_passivo.py   # certificado, cabeçalhos, cookies, JavaScript
-│   │   ├── dast.py           # Nuclei
-│   │   ├── revisao.py        # triagem e comparação
-│   │   ├── roteiro.py        # testes guiados
-│   │   ├── relatorio.py      # relatório para o cliente
-│   │   ├── ia.py         # catálogo de explicações
-│   │   ├── fixer.py      # correção assistida
-│   │   └── db.py         # SQLite
-│   ├── rules/            # regras locais do Semgrep
-│   ├── tests/
-│   ├── data/             # banco e backups (gerados pelo app)
-│   └── requirements.txt
-├── frontend/             # HTML, CSS e JavaScript, sem build
-└── exemplos-vulneraveis/ # código inseguro de propósito, para testar
-```
 
----
-
-## ⚡ Como executar
+## Como executar
 
 Precisa de Windows e Python 3.10 ou superior (testado no 3.12). Na pasta do projeto:
 
@@ -79,7 +78,10 @@ Depois, abra o **`SecScan.bat`**. Para encerrar, use o `SecScan-parar.bat`.
 
 A varredura de site precisa também do Nuclei e dos templates dele (`nuclei -update-templates`). O app procura o executável no `PATH`, em `C:\nuclei` e na pasta Downloads.
 
-### Configuração opcional (variáveis de ambiente)
+Para experimentar, varra a pasta `exemplos-vulneraveis`, que tem código inseguro de propósito.
+
+<details>
+<summary><b>Configuração opcional</b></summary>
 
 | Variável | Para quê | Padrão |
 |----------|----------|--------|
@@ -89,9 +91,55 @@ A varredura de site precisa também do Nuclei e dos templates dele (`nuclei -upd
 | `SECSCAN_NUCLEI` | Caminho do `nuclei.exe` | busca automática |
 | `SECSCAN_WEB_TIMEOUT` | Limite da varredura de site, em segundos | `900` |
 
----
+</details>
 
-## 🧪 Testes
+<details>
+<summary><b>O que a correção automática cobre</b></summary>
+
+| Problema | Correção |
+|----------|----------|
+| Segredo fixo em Python (`NOME = "valor"`) | Troca por `os.environ["NOME"]` e adiciona `import os` se faltar |
+| XSS por `\| safe` em template Jinja | Remove o `\| safe` |
+| SQL Injection e demais | Só explicação e exemplo; a mudança é manual |
+
+</details>
+
+<details>
+<summary><b>Estrutura do projeto</b></summary>
+
+```
+secscan/
+├── SecScan.bat / SecScan-parar.bat   # abre e encerra o app
+├── launcher.py                       # sobe a API e abre a janela
+├── backend/
+│   ├── app/
+│   │   ├── main.py           # API FastAPI
+│   │   ├── motor.py          # junta as etapas e registra a cobertura
+│   │   ├── scanner.py        # Semgrep
+│   │   ├── deps.py           # bibliotecas (OSV.dev)
+│   │   ├── historico_git.py  # segredos nos commits
+│   │   ├── nuvem.py          # regras do Firebase e Supabase
+│   │   ├── site_passivo.py   # certificado, cabeçalhos, cookies, JavaScript
+│   │   ├── dast.py           # Nuclei
+│   │   ├── revisao.py        # triagem e comparação
+│   │   ├── roteiro.py        # testes guiados
+│   │   ├── relatorio.py      # relatório para o cliente
+│   │   ├── ia.py             # catálogo de explicações
+│   │   ├── fixer.py          # correção assistida
+│   │   └── db.py             # SQLite
+│   ├── rules/            # regras locais do Semgrep
+│   ├── tests/
+│   ├── data/             # banco e backups (gerados pelo app)
+│   └── requirements.txt
+├── frontend/             # HTML, CSS e JavaScript, sem build
+└── exemplos-vulneraveis/ # código inseguro de propósito, para testar
+```
+
+</details>
+
+## Testes
+
+São 46 testes automáticos, que cobrem as análises, a API, a correção de arquivos e a migração do banco.
 
 ```powershell
 cd backend
@@ -99,9 +147,7 @@ cd backend
 .\venv\Scripts\python.exe -m unittest
 ```
 
----
-
-## ⚠️ Limites conhecidos
+## Limites conhecidos
 
 - "Nada encontrado" significa que as regras atuais não acharam nada, não que o código ou o site é seguro.
 - Não lê `yarn.lock`, `pnpm-lock.yaml` e outros formatos; quando os encontra, avisa na aba Cobertura.
@@ -110,28 +156,18 @@ cd backend
 - As regras locais de segredo olham atribuições a variáveis; não cobrem `.env`, JSON ou YAML.
 - O histórico e os backups guardam trechos do seu código, inclusive segredos, em texto puro em `backend/data/`. Não compartilhe essa pasta.
 
----
+## Uso responsável
 
-## 🛡️ Segurança e Ética
+Analise apenas sistemas seus ou com autorização por escrito do proprietário. No Brasil, invadir dispositivo informático é crime (Lei nº 12.737/2012). O SecScan é uma ferramenta de apoio e não substitui a análise de um especialista.
 
-- Esta ferramenta **não deve ser usada** para escanear sistemas, sites ou redes sem autorização por escrito do proprietário.
-- No Brasil, a invasão de dispositivos informáticos é crime (Lei nº 12.737/2012).
-- O SecScan destina-se a **desenvolvedores e profissionais de segurança** em ambientes próprios ou autorizados.
-- A API só atende pelo endereço local e recusa pedidos vindos de outros sites.
-- A correção automática é assistida: o usuário deve revisar e confirmar antes de aplicar.
+## Próximos passos
 
----
+- [ ] Testes e varredura automáticos no GitHub Actions
+- [ ] Leitura de `yarn.lock` e `pnpm-lock.yaml`
+- [ ] Instalador para Windows
 
-## 📈 Roadmap / Melhorias planejadas
+## Autor
 
-- [ ] Integração com IA real (LLM) para explicações dinâmicas
-- [ ] Suporte a mais linguagens e regras do Semgrep
-- [ ] Autenticação de usuários
-- [ ] Docker para deploy fácil
-- [ ] Integração com CI/CD (GitHub Actions, GitLab CI)
+Feito por **Lucas Rodrigues** ([@LucasRodrigues210598](https://github.com/LucasRodrigues210598)). Sugestões e problemas são bem-vindos nas [issues](https://github.com/LucasRodrigues210598/secscan/issues).
 
----
-
-## 📄 Licença
-
-Este projeto está sob a [licença MIT](LICENSE).
+Distribuído sob a [licença MIT](LICENSE).
