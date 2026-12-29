@@ -28,7 +28,7 @@ O SecScan junta várias análises num só lugar, mostra o risco e a correção d
 
 | | |
 |---|---|
-| **Código** | [Semgrep](https://semgrep.org/) com `p/default`, `p/secrets` e regras próprias para senhas fixas |
+| **Código** | [Semgrep](https://semgrep.dev/) com `p/default`, `p/secrets` e regras próprias para senhas fixas |
 | **Bibliotecas** | Falhas conhecidas no [OSV.dev](https://osv.dev), com a versão corrigida (npm, PyPI e Composer) |
 | **Histórico do Git** | Chaves apagadas do arquivo que continuam nos commits |
 | **Firebase e Supabase** | Regras abertas, tabelas sem RLS e segredos enviados ao navegador |
